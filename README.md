@@ -1,4 +1,4 @@
-[![Build Status](https://travis-ci.org/karupanerura/c-geohex3.svg?branch=master)](https://travis-ci.org/karupanerura/c-geohex3)
+[![Actions Status](https://github.com/karupanerura/c-geohex3/actions/workflows/test.yml/badge.svg)](https://github.com/karupanerura/c-geohex3/actions)
 
 # c-geohex3
 
