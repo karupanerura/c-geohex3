@@ -1,0 +1,41 @@
+# Builds the library on a tag push and attaches libgeohex3.zip (the
+# installed headers and static library) to the GitHub release of the tag,
+# as the Travis CI deploy step did.
+
+name: release
+
+on:
+  push:
+    tags:
+      - "*"
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - name: Build, test and install
+        run: |
+          cmake -DCMAKE_INSTALL_PREFIX=local .
+          make
+          make test
+          make install
+          zip -r libgeohex3.zip local
+      - name: Upload libgeohex3.zip to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" libgeohex3.zip --clobber
+          else
+            gh release create "$TAG" libgeohex3.zip --verify-tag --title "$TAG" --notes ""
+          fi

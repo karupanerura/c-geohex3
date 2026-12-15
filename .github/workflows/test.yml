@@ -1,0 +1,37 @@
+name: test
+
+on:
+  push:
+    branches:
+      - master
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler:
+          - gcc
+          - clang
+    name: ${{ matrix.compiler }}
+    env:
+      CC: ${{ matrix.compiler }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - run: cmake --version && $CC --version
+      - name: Configure
+        run: cmake -DCMAKE_INSTALL_PREFIX=local .
+      - name: Build
+        run: make
+      - name: Run tests
+        run: make test
+      - name: Install
+        run: make install
